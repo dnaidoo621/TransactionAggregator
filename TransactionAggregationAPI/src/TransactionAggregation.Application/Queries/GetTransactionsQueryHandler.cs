@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using TransactionAggregation.Application.DTOs;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Domain.Enums;
-using TransactionAggregation.Domain.Interfaces;
+using TransactionAggregation.Application.Interfaces;
 
 namespace TransactionAggregation.Application.Queries;
 
@@ -40,8 +40,11 @@ public sealed class GetTransactionsQueryHandler
             request.CustomerId,
             cancellationToken);
 
+        // Guard against null - ensure we have a collection to work with
+        var transactionList = transactions ?? new List<Transaction>();
+
         // Apply filters
-        var filtered = ApplyFilters(transactions, request);
+        var filtered = ApplyFilters(transactionList, request);
 
         // Apply pagination
         var paginated = ApplyPagination(filtered, request.Page, request.PageSize);

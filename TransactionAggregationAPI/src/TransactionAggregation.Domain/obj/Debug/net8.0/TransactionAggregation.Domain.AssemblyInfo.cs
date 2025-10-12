@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TransactionAggregation.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e9c32f859a44a1bd974a4431854bb05a02e8c975")]
 [assembly: System.Reflection.AssemblyProductAttribute("TransactionAggregation.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TransactionAggregation.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

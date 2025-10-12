@@ -1,0 +1,6 @@
+{
+  "TransactionAggregation.API, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "\/Users\/DarrenNaidoo\/Development\/Personal\/git\/transactionAggregator\/TransactionAggregator\/TransactionAggregationAPI\/src\/TransactionAggregation.API",
+  "TransactionAggregation.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "\/Users\/DarrenNaidoo\/Development\/Personal\/git\/transactionAggregator\/TransactionAggregator\/TransactionAggregationAPI\/src\/TransactionAggregation.Application",
+  "TransactionAggregation.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "\/Users\/DarrenNaidoo\/Development\/Personal\/git\/transactionAggregator\/TransactionAggregator\/TransactionAggregationAPI\/src\/TransactionAggregation.Domain",
+  "TransactionAggregation.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "\/Users\/DarrenNaidoo\/Development\/Personal\/git\/transactionAggregator\/TransactionAggregator\/TransactionAggregationAPI\/src\/TransactionAggregation.Infrastructure"
+}

@@ -1,5 +1,3 @@
-/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/bin/Debug/net8.0/appsettings.Development.json
-/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/bin/Debug/net8.0/appsettings.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/bin/Debug/net8.0/TransactionAggregation.Infrastructure.deps.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/bin/Debug/net8.0/TransactionAggregation.Infrastructure.runtimeconfig.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/bin/Debug/net8.0/TransactionAggregation.Infrastructure.dll
@@ -13,6 +11,7 @@
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/TransactionAggregation.Infrastructure.AssemblyInfoInputs.cache
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/TransactionAggregation.Infrastructure.AssemblyInfo.cs
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/TransactionAggregation.Infrastructure.csproj.CoreCompileInputs.cache
+/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/TransactionAggregation.Infrastructure.sourcelink.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/Transact.5D27CCC4.Up2Date
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/TransactionAggregation.Infrastructure.dll
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Infrastructure/obj/Debug/net8.0/refint/TransactionAggregation.Infrastructure.dll

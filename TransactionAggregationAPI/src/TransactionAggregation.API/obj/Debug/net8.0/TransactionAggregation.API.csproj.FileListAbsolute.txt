@@ -56,6 +56,7 @@
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/TransactionAggregation.API.csproj.CoreCompileInputs.cache
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/TransactionAggregation.API.MvcApplicationPartsAssemblyInfo.cs
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/TransactionAggregation.API.MvcApplicationPartsAssemblyInfo.cache
+/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/TransactionAggregation.API.sourcelink.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/rjimswa.dswa.cache.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/rjsmrazor.dswa.cache.json
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.API/obj/Debug/net8.0/rjsmcshtml.dswa.cache.json

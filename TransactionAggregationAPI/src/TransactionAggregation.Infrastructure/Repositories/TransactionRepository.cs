@@ -1,143 +1,114 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
+using TransactionAggregation.Application.Interfaces;
 using TransactionAggregation.Domain.Entities;
-using TransactionAggregation.Domain.Interfaces;
+using TransactionAggregation.Domain.Enums;
 using TransactionAggregation.Infrastructure.Persistence;
 
 namespace TransactionAggregation.Infrastructure.Repositories;
 
-/// <summary>
-/// Entity Framework Core implementation of ITransactionRepository
-/// Production-grade with proper async/await and query optimization
-/// </summary>
-public sealed class TransactionRepository : ITransactionRepository
+public class TransactionRepository : ITransactionRepository
 {
     private readonly TransactionDbContext _context;
-    private readonly ILogger<TransactionRepository> _logger;
 
-    public TransactionRepository(
-        TransactionDbContext context,
-        ILogger<TransactionRepository> logger)
+    public TransactionRepository(TransactionDbContext context)
     {
         _context = context;
-        _logger = logger;
     }
 
-    public async Task<IEnumerable<Transaction>> GetByCustomerIdAsync(
+    public async Task<(List<Transaction> Items, int TotalCount)> GetPagedAsync(
         string customerId,
+        DateTime? startDate,
+        DateTime? endDate,
+        string? category,
+        string? transactionType,
+        decimal? minAmount,
+        decimal? maxAmount,
+        int page,
+        int pageSize,
         CancellationToken cancellationToken = default)
     {
-        _logger.LogDebug("Fetching transactions for customer {CustomerId}", customerId);
+        // Start with base query
+        var query = _context.Transactions.AsQueryable();
 
-        var transactions = await _context.Transactions
-            .AsNoTracking()  // Read-only query - better performance
-            .Where(t => t.CustomerId == customerId)
-            .OrderByDescending(t => t.TransactionDate)
-            .ToListAsync(cancellationToken);
+        // Filter by customer
+        query = query.Where(t => t.CustomerId == customerId);
 
-        _logger.LogDebug(
-            "Found {Count} transactions for customer {CustomerId}",
-            transactions.Count,
-            customerId);
-
-        return transactions;
-    }
-
-    public async Task<IEnumerable<Transaction>> GetByCustomerIdAndDateRangeAsync(
-        string customerId,
-        DateTime startDate,
-        DateTime endDate,
-        CancellationToken cancellationToken = default)
-    {
-        _logger.LogDebug(
-            "Fetching transactions for customer {CustomerId} between {StartDate} and {EndDate}",
-            customerId,
-            startDate,
-            endDate);
-
-        var transactions = await _context.Transactions
-            .AsNoTracking()
-            .Where(t => t.CustomerId == customerId
-                     && t.TransactionDate >= startDate
-                     && t.TransactionDate <= endDate)
-            .OrderByDescending(t => t.TransactionDate)
-            .ToListAsync(cancellationToken);
-
-        _logger.LogDebug(
-            "Found {Count} transactions for customer {CustomerId} in date range",
-            transactions.Count,
-            customerId);
-
-        return transactions;
-    }
-
-    public async Task<Transaction?> GetByIdAsync(
-        string transactionId,
-        CancellationToken cancellationToken = default)
-    {
-        _logger.LogDebug("Fetching transaction {TransactionId}", transactionId);
-
-        var transaction = await _context.Transactions
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.TransactionId == transactionId, cancellationToken);
-
-        if (transaction == null)
+        // Date range filters
+        if (startDate.HasValue)
         {
-            _logger.LogDebug("Transaction {TransactionId} not found", transactionId);
+            query = query.Where(t => t.TransactionDate >= startDate.Value);
         }
 
-        return transaction;
+        if (endDate.HasValue)
+        {
+            query = query.Where(t => t.TransactionDate <= endDate.Value);
+        }
+
+        // Category filter - Convert string parameter to enum
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            // Try to parse the category string to TransactionCategory enum
+            if (Enum.TryParse<TransactionCategory>(category, ignoreCase: true, out var categoryEnum))
+            {
+                query = query.Where(t => t.Category == categoryEnum);
+            }
+        }
+
+        // Transaction type filter - Convert string parameter to enum
+        if (!string.IsNullOrWhiteSpace(transactionType))
+        {
+            // Try to parse the transaction type string to TransactionType enum
+            if (Enum.TryParse<TransactionType>(transactionType, ignoreCase: true, out var typeEnum))
+            {
+                query = query.Where(t => t.TransactionType == typeEnum);
+            }
+        }
+
+        // Amount range filters
+        if (minAmount.HasValue)
+        {
+            query = query.Where(t => t.Amount >= minAmount.Value);
+        }
+
+        if (maxAmount.HasValue)
+        {
+            query = query.Where(t => t.Amount <= maxAmount.Value);
+        }
+
+        // Get total count before pagination
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // Apply ordering and pagination
+        var items = await query
+            .OrderByDescending(t => t.TransactionDate)
+            .ThenByDescending(t => t.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
-    public async Task AddAsync(
-        Transaction transaction,
+    public async Task<List<Transaction>> GetByCustomerIdAsync(
+        string customerId,
         CancellationToken cancellationToken = default)
     {
-        _logger.LogDebug(
-            "Adding transaction {TransactionId} for customer {CustomerId}",
-            transaction.TransactionId,
-            transaction.CustomerId);
-
-        await _context.Transactions.AddAsync(transaction, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-
-        _logger.LogInformation(
-            "Added transaction {TransactionId} for customer {CustomerId} - Amount: {Amount:C} {Currency}",
-            transaction.TransactionId,
-            transaction.CustomerId,
-            transaction.Amount,
-            transaction.Currency);
+        return await _context.Transactions
+            .Where(t => t.CustomerId == customerId)
+            .OrderByDescending(t => t.TransactionDate)
+            .ThenByDescending(t => t.CreatedAt)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task AddRangeAsync(
         IEnumerable<Transaction> transactions,
         CancellationToken cancellationToken = default)
     {
-        var transactionsList = transactions.ToList();
-
-        _logger.LogDebug("Adding {Count} transactions in batch", transactionsList.Count);
-
-        await _context.Transactions.AddRangeAsync(transactionsList, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-
-        _logger.LogInformation(
-            "Added {Count} transactions in batch",
-            transactionsList.Count);
+        await _context.Transactions.AddRangeAsync(transactions, cancellationToken);
     }
 
-    public async Task<bool> ExistsAsync(
-        string transactionId,
-        CancellationToken cancellationToken = default)
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var exists = await _context.Transactions
-            .AsNoTracking()
-            .AnyAsync(t => t.TransactionId == transactionId, cancellationToken);
-
-        _logger.LogTrace(
-            "Transaction {TransactionId} exists: {Exists}",
-            transactionId,
-            exists);
-
-        return exists;
+        return await _context.SaveChangesAsync(cancellationToken);
     }
 }

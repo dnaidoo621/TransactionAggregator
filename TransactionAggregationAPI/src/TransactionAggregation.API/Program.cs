@@ -2,6 +2,7 @@ using AspNetCoreRateLimit;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using System.Text;
@@ -200,7 +201,7 @@ try
 
 A production-grade REST API demonstrating enterprise backend engineering principles for financial institutions.
 
-## 🔐 Authentication
+## Authentication
 
 This API uses **JWT Bearer Token** authentication.
 
@@ -218,23 +219,6 @@ This API uses **JWT Bearer Token** authentication.
 - Username: `jane.admin` | Password: `Demo@2025` | Role: Admin  
 - Username: `bob.analyst` | Password: `Demo@2025` | Role: Analyst
 
-## 🏗️ Architecture
-
-- **Clean Architecture** (Domain, Application, Infrastructure, API)
-- **CQRS Pattern** (MediatR for commands/queries)
-- **Repository Pattern** (Data access abstraction)
-- **JWT Security** (Role-based access control)
-- **Rate Limiting** (DoS protection)
-- **Audit Logging** (Serilog structured logs)
-
-## 🚀 Key Features
-
-- Multi-source transaction aggregation (parallel processing)
-- Automatic duplicate detection
-- Transaction categorization (ISO 18245 MCC codes)
-- Advanced filtering and pagination
-- Comprehensive audit trail
-- Health checks for monitoring
 ",
         Contact = new Microsoft.OpenApi.Models.OpenApiContact
         {
@@ -291,6 +275,60 @@ JWT Authorization header using the Bearer scheme.
     // BUILD APPLICATION
     // ========================================================================
     var app = builder.Build();
+    // ============================================================================
+    // DATABASE MIGRATION 
+    // Automatically apply pending migrations on startup
+    // ============================================================================
+
+    using (var scope = app.Services.CreateScope())
+    {
+        var services = scope.ServiceProvider;
+        var logger = services.GetRequiredService<ILogger<Program>>();
+
+        try
+        {
+            logger.LogInformation("Checking for pending database migrations...");
+
+            var context = services.GetRequiredService<TransactionAggregation.Infrastructure.Persistence.TransactionDbContext>();
+
+            // Check if database exists and is reachable
+            var canConnect = await context.Database.CanConnectAsync();
+
+            if (!canConnect)
+            {
+                logger.LogWarning("Cannot connect to database. Will retry on next startup.");
+            }
+            else
+            {
+                // Get pending migrations
+                var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+
+                if (pendingMigrations.Any())
+                {
+                    logger.LogInformation(
+                        "Found {Count} pending migrations: {Migrations}",
+                        pendingMigrations.Count(),
+                        string.Join(", ", pendingMigrations));
+
+                    // Apply migrations
+                    await context.Database.MigrateAsync();
+
+                    logger.LogInformation("✅ Database migrations applied successfully");
+                }
+                else
+                {
+                    logger.LogInformation("✅ Database schema is up to date");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "❌ An error occurred while migrating the database");
+
+            // In development, we might want to continue anyway
+            // In production, you might want to fail fast: throw;
+        }
+    }
 
     // ========================================================================
     // MIDDLEWARE PIPELINE (Order is critical!)
@@ -368,42 +406,8 @@ JWT Authorization header using the Bearer scheme.
     var environment = app.Environment.EnvironmentName;
     var baseUrl = app.Environment.IsDevelopment() ? "http://localhost:5175" : "https://api.transactionaggregator.local";
 
-    Log.Information("================================================");
     Log.Information("✅ Transaction Aggregation API Started Successfully");
-    Log.Information("================================================");
-    Log.Information("Environment: {Environment}", environment);
-    Log.Information("Base URL: {BaseUrl}", baseUrl);
-    Log.Information("");
-    Log.Information("📚 Documentation:");
-    Log.Information("  Swagger UI: {BaseUrl}/swagger", baseUrl);
-    Log.Information("  OpenAPI Spec: {BaseUrl}/swagger/v1/swagger.json", baseUrl);
-    Log.Information("");
-    Log.Information("🏥 Health Checks:");
-    Log.Information("  Health: {BaseUrl}/health", baseUrl);
-    Log.Information("  Database: {BaseUrl}/health/database", baseUrl);
-    Log.Information("");
-    Log.Information("🔐 Authentication:");
-    Log.Information("  Test Users: GET {BaseUrl}/api/v1/auth/test-users", baseUrl);
-    Log.Information("  Login: POST {BaseUrl}/api/v1/auth/login", baseUrl);
-    Log.Information("  Current User: GET {BaseUrl}/api/v1/auth/me", baseUrl);
-    Log.Information("  Demo Password: Demo@2025 (all users)");
-    Log.Information("");
-    Log.Information("🔒 Security Features:");
-    Log.Information("  ✅ JWT Bearer Token Authentication");
-    Log.Information("  ✅ Role-Based Access Control (RBAC)");
-    Log.Information("  ✅ Rate Limiting (100 req/min general, 10 req/min refresh)");
-    Log.Information("  ✅ CORS Enabled");
-    Log.Information("  ✅ Correlation ID Tracking");
-    Log.Information("  ✅ Comprehensive Audit Logging");
-    Log.Information("");
-    Log.Information("🏗️ Architecture:");
-    Log.Information("  ✅ Clean Architecture (4 layers)");
-    Log.Information("  ✅ CQRS with MediatR");
-    Log.Information("  ✅ Repository Pattern");
-    Log.Information("  ✅ PostgreSQL Database");
-    Log.Information("  ✅ Docker Compose Infrastructure");
-    Log.Information("================================================");
-
+    
     app.Run();
 }
 catch (Exception ex)

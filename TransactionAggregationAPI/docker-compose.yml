@@ -1,0 +1,109 @@
+# ============================================================================
+# Transaction Aggregation Platform - Production Docker Compose
+# Author: DarrenNaidoo_capitec
+# Date: 2025-10-12
+# Architecture: API + PostgreSQL (Streamlined for production)
+# ============================================================================
+
+services:
+  # ==========================================================================
+  # PostgreSQL 16 - ACID-Compliant Transaction Database
+  # Financial Requirement: Data integrity, durability, consistency
+  # ==========================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: transaction-postgres
+    restart: unless-stopped
+    
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: transaction_aggregation_db
+      PGDATA: /var/lib/postgresql/data/pgdata
+    
+    ports:
+      - "5432:5432"
+    
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    
+    networks:
+      - app-network
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d transaction_aggregation_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  # ==========================================================================
+  # Transaction Aggregation API
+  # .NET 8 REST API with Clean Architecture + CQRS + JWT Security
+  # ==========================================================================
+  api:
+    image: transaction-api:latest
+    container_name: transaction-api
+    restart: unless-stopped
+    
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=transaction_aggregation_db;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres};Pooling=true;Minimum Pool Size=5;Maximum Pool Size=20"
+      JwtSettings__SecretKey: ${JWT_SECRET_KEY:-ProductionSecretKey-256Bits-ChangeInRealProduction-2025}
+      JwtSettings__Issuer: ${JWT_ISSUER:-https://api.transaction.local}
+      JwtSettings__Audience: ${JWT_AUDIENCE:-https://api.transaction.local}
+      Serilog__MinimumLevel__Default: ${LOG_LEVEL:-Information}
+    
+    ports:
+      - "5175:8080"
+    
+    networks:
+      - app-network
+    
+    depends_on:
+      postgres:
+        condition: service_healthy
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+# ============================================================================
+# Networks
+# ============================================================================
+networks:
+  app-network:
+    driver: bridge
+
+# ============================================================================
+# Volumes
+# ============================================================================
+volumes:
+  postgres_data:
+    name: transaction-postgres-data
