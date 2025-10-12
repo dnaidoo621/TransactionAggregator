@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "DlXqgqiYY70=",
+  "success": true,
+  "projectFilePath": "/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Domain/TransactionAggregation.Domain.csproj",
+  "expectedPackageFiles": [
+    "/Users/DarrenNaidoo/.nuget/packages/ardalis.guardclauses/4.5.0/ardalis.guardclauses.4.5.0.nupkg.sha512",
+    "/Users/DarrenNaidoo/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.17/microsoft.aspnetcore.app.ref.8.0.17.nupkg.sha512",
+    "/Users/DarrenNaidoo/.nuget/packages/microsoft.netcore.app.ref/8.0.17/microsoft.netcore.app.ref.8.0.17.nupkg.sha512"
+  ],
+  "logs": []
+}
