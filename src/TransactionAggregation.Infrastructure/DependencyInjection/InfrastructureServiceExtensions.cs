@@ -1,0 +1,37 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using TransactionAggregation.Application.Interfaces;
+using TransactionAggregation.Infrastructure.DataSources;
+using TransactionAggregation.Infrastructure.Persistence;
+using TransactionAggregation.Infrastructure.Repositories;
+
+namespace TransactionAggregation.Infrastructure.DependencyInjection;
+
+/// <summary>
+/// Dependency injection configuration for Infrastructure layer
+/// Registers database, repositories, and data sources
+/// </summary>
+public static class InfrastructureServiceExtensions
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Database Context
+        services.AddDbContext<TransactionDbContext>(options =>
+            options.UseNpgsql(
+                configuration.GetConnectionString("DefaultConnection"),
+                b => b.MigrationsAssembly(typeof(TransactionDbContext).Assembly.FullName)));
+
+        // Repositories
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
+
+        // Data Source Adapters
+        services.AddScoped<CoreBankingAdapter>();
+        services.AddScoped<MobileBankingAdapter>();
+        services.AddScoped<AtmNetworkAdapter>();
+
+        return services;
+    }
+}
