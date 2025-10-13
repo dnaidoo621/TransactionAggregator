@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using TransactionAggregation.Application.Interfaces;
+using TransactionAggregation.Domain.Interfaces;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Domain.Enums;
 using TransactionAggregation.Infrastructure.Persistence;
@@ -105,6 +105,14 @@ public class TransactionRepository : ITransactionRepository
         CancellationToken cancellationToken = default)
     {
         await _context.Transactions.AddRangeAsync(transactions, cancellationToken);
+    }
+
+    public async Task<bool> ExistsAsync(
+        string transactionId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Transactions
+            .AnyAsync(t => t.TransactionId == transactionId, cancellationToken);
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

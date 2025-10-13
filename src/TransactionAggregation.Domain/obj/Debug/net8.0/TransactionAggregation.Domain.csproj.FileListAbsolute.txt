@@ -11,3 +11,6 @@
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Domain/obj/Debug/net8.0/refint/TransactionAggregation.Domain.dll
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Domain/obj/Debug/net8.0/TransactionAggregation.Domain.pdb
 /Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/src/TransactionAggregation.Domain/obj/Debug/net8.0/ref/TransactionAggregation.Domain.dll
+/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/publish/TransactionAggregation.Domain.deps.json
+/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/publish/TransactionAggregation.Domain.dll
+/Users/DarrenNaidoo/Development/Personal/git/transactionAggregator/TransactionAggregator/TransactionAggregationAPI/publish/TransactionAggregation.Domain.pdb

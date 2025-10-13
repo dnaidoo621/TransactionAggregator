@@ -1,3 +1,8 @@
+# Build outputs
+publish/
+bin/
+obj/
+
 # Docker
 .env
 docker-compose.override.yml
@@ -11,5 +16,13 @@ redis_data/
 logs/
 *.log
 
-#publish
-publish/
+# Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
