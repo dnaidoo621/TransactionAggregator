@@ -1,6 +1,6 @@
-# Transaction Aggregation Platform
+# Transaction Aggregation API
 
-> **Enterprise-grade financial transaction management system demonstrating advanced backend engineering principles**
+> **A financial transaction management system built with Clean Architecture, CQRS, and JWT authentication**
 
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Clean Architecture](https://img.shields.io/badge/Architecture-Clean-green)](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
