@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using TransactionAggregation.Application.DTOs;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Domain.Enums;
-using TransactionAggregation.Application.Interfaces;
+using TransactionAggregation.Domain.Interfaces;
 
 namespace TransactionAggregation.Application.Queries;
 

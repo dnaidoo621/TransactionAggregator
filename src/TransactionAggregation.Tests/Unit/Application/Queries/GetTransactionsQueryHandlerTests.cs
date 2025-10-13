@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
-using TransactionAggregation.Application.Interfaces;
+using TransactionAggregation.Domain.Interfaces;
 using TransactionAggregation.Application.Queries;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Tests.Helpers;

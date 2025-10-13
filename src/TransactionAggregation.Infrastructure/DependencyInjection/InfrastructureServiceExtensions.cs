@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TransactionAggregation.Application.Interfaces;
+using TransactionAggregation.Domain.Interfaces;
+using TransactionAggregation.Application.Services;
 using TransactionAggregation.Infrastructure.DataSources;
 using TransactionAggregation.Infrastructure.Persistence;
 using TransactionAggregation.Infrastructure.Repositories;
@@ -26,6 +27,9 @@ public static class InfrastructureServiceExtensions
 
         // Repositories
         services.AddScoped<ITransactionRepository, TransactionRepository>();
+
+        // Application Services
+        services.AddScoped<ICategorizationService, CategorizationService>();
 
         // Data Source Adapters
         services.AddScoped<CoreBankingAdapter>();
