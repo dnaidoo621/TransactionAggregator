@@ -212,7 +212,19 @@ cd TransactionAggregationAPI
 - ✅ Performs health checks and readiness validation
 - ✅ Provides access endpoints and demo credentials
 
-#### **2️⃣ Comprehensive System Testing**
+#### **2️⃣ Demo Data Population**
+```bash
+./demo-data.sh
+```
+
+**What `demo-data.sh` provides:**
+- ✅ **8 Customer Profiles** - Varied transaction patterns (Premium, Student, Corporate, etc.)
+- ✅ **Multi-Source Data** - Realistic transactions from CoreBanking, Mobile, ATM systems
+- ✅ **Smart Categorization** - Auto-categorized transactions using 150+ merchant codes
+- ✅ **Performance Metrics** - Real-time aggregation and deduplication statistics
+- ✅ **Demo-Ready Dataset** - Perfect for presentations and API demonstrations
+
+#### **3️⃣ Comprehensive System Testing**
 ```bash
 ./test-platform.sh
 ```
@@ -370,6 +382,100 @@ src/TransactionAggregation.Tests/Integration/
    # Health check
    curl "http://localhost:5175/health"
    ```
+
+---
+
+## 🎭 Demo & Presentation Guide
+
+### **🚀 Quick Demo Setup**
+
+For presentations and demonstrations, use this workflow:
+
+#### **1️⃣ Complete Environment Setup**
+```bash
+./deploy.sh      # Deploy full stack (API + Database)
+./demo-data.sh   # Populate demo datasets  
+./test-platform.sh   # Validate all systems
+```
+
+#### **2️⃣ Demo Customer Profiles**
+
+The `demo-data.sh` script creates 8 distinct customer profiles:
+
+| Customer ID | Profile Type | Transaction Characteristics |
+|-------------|--------------|---------------------------|
+| `CUST001` | Premium Banking Customer | High-value transactions, diverse categories |
+| `CUST002` | Young Professional | Tech purchases, dining, entertainment |
+| `CUST003` | Family Account Holder | Groceries, utilities, family expenses |
+| `EXEC001` | Executive Account | Business expenses, travel, premium services |
+| `CORP001` | Corporate Account | Business transactions, bulk payments |
+| `STUD001` | Student Account | Small amounts, education, basic necessities |
+| `RETR001` | Retirement Account | Healthcare, utilities, conservative spending |
+| `BUSI001` | Small Business Owner | Mixed personal/business, varied patterns |
+
+### **🎯 Live Demo Scenarios**
+
+#### **Scenario 1: Multi-Source Data Aggregation**
+```bash
+# Demonstrate real-time aggregation from 3 banking systems
+curl -X POST "http://localhost:5175/api/v1/transactions/DEMO001/refresh" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json"
+
+# Show the detailed metrics returned:
+# - Total transactions fetched across all sources
+# - New vs duplicate transactions 
+# - Performance timing
+# - Source-by-source breakdown
+```
+
+#### **Scenario 2: Advanced Query Capabilities**
+```bash
+# Filter by spending category
+curl "http://localhost:5175/api/v1/transactions/CUST001?category=Groceries&pageSize=10" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Date range analysis
+curl "http://localhost:5175/api/v1/transactions/EXEC001?startDate=2024-10-01&endDate=2024-10-15" \
+  -H "Authorization: Bearer $TOKEN"
+
+# High-value transaction filtering
+curl "http://localhost:5175/api/v1/transactions/CORP001?minAmount=1000&transactionType=Debit" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+#### **Scenario 3: Financial Analytics & Insights**
+```bash
+# Comprehensive spending summary
+curl "http://localhost:5175/api/v1/transactions/CUST003/summary" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Returns:
+# - Total transaction counts
+# - Debit/Credit summaries  
+# - Category-wise breakdowns
+# - Net financial position
+# - Top spending categories with transaction counts
+```
+
+### **🎪 Interactive Demo Tips**
+
+1. **Start with Swagger UI** (`http://localhost:5175/swagger`) for visual impact
+2. **Show authentication first** - demonstrate JWT security
+3. **Highlight the refresh API** - core multi-source aggregation feature
+4. **Filter through different customers** - show varied data patterns
+5. **Demonstrate categorization** - 150+ merchant codes auto-categorizing
+6. **Show performance metrics** - real-time processing speeds
+7. **Point out deduplication** - financial data integrity features
+
+### **📊 Demo Talking Points**
+
+- **"Production-Grade Security"**: JWT authentication with role-based permissions
+- **"Multi-Source Intelligence"**: Real-time aggregation from CoreBanking, Mobile, ATM systems  
+- **"Smart Categorization"**: AI-powered transaction categorization using merchant codes
+- **"Enterprise Architecture"**: Clean Architecture + CQRS + Domain-Driven Design
+- **"Financial Compliance"**: ACID transactions, deduplication, audit trails
+- **"Cloud-Ready"**: Docker containerization, health checks, monitoring
 
 ---
 
