@@ -33,6 +33,14 @@ try
     var builder = WebApplication.CreateBuilder(args);
 
     // ========================================================================
+    // CONFIGURATION - Load merchant data from separate file
+    // ========================================================================
+    builder.Configuration.AddJsonFile(
+        "merchantdata.json",
+        optional: true,
+        reloadOnChange: true);
+
+    // ========================================================================
     // LOGGING CONFIGURATION
     // ========================================================================
     builder.Host.UseSerilog((context, config) =>
@@ -49,6 +57,8 @@ try
     }
 
     builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+    builder.Services.Configure<DemoUsersConfiguration>(builder.Configuration.GetSection(DemoUsersConfiguration.SectionName));
+    builder.Services.Configure<PaginationConfiguration>(builder.Configuration.GetSection(PaginationConfiguration.SectionName));
     builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
     builder.Services.AddAuthentication(options =>
@@ -192,11 +202,11 @@ try
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen(options =>
     {
-    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
-    {
-        Title = "Transaction Aggregation API",
-        Version = "v1.0",
-        Description = @"
+        options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+        {
+            Title = "Transaction Aggregation API",
+            Version = "v1.0",
+            Description = @"
 **Financial Transaction Aggregation Platform**
 
 A production-grade REST API demonstrating enterprise backend engineering principles for financial institutions.
@@ -220,22 +230,22 @@ This API uses **JWT Bearer Token** authentication.
 - Username: `bob.analyst` | Password: `Demo@2025` | Role: Analyst
 
 ",
-        Contact = new Microsoft.OpenApi.Models.OpenApiContact
-        {
-            Name = "Engineering Team",
-            Email = "engineering@transactionaggregator.local"
-        }
-    });
+            Contact = new Microsoft.OpenApi.Models.OpenApiContact
+            {
+                Name = "Engineering Team",
+                Email = "engineering@transactionaggregator.local"
+            }
+        });
 
-    // JWT Bearer authentication in Swagger UI
-    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-    {
-        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Name = "Authorization",
-        Description = @"
+        // JWT Bearer authentication in Swagger UI
+        options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+        {
+            Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+            Name = "Authorization",
+            Description = @"
 JWT Authorization header using the Bearer scheme.
 
 **Instructions:**
@@ -245,7 +255,7 @@ JWT Authorization header using the Bearer scheme.
 4. Enter: `Bearer {your_token}` 
 5. Click 'Authorize' and 'Close'
 "
-    });
+        });
 
         options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
         {
@@ -407,7 +417,7 @@ JWT Authorization header using the Bearer scheme.
     var baseUrl = app.Environment.IsDevelopment() ? "http://localhost:5175" : "https://api.transactionaggregator.local";
 
     Log.Information("✅ Transaction Aggregation API Started Successfully");
-    
+
     app.Run();
 }
 catch (Exception ex)

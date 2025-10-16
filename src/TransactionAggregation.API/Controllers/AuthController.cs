@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using TransactionAggregation.API.Configuration;
 using TransactionAggregation.API.Models;
 using TransactionAggregation.API.Services;
 
@@ -23,13 +25,16 @@ public class AuthController : ControllerBase
 {
     private readonly IJwtTokenService _tokenService;
     private readonly ILogger<AuthController> _logger;
+    private readonly DemoUsersConfiguration _demoUsersConfig;
 
     public AuthController(
         IJwtTokenService tokenService,
-        ILogger<AuthController> logger)
+        ILogger<AuthController> logger,
+        IOptions<DemoUsersConfiguration> demoUsersConfig)
     {
         _tokenService = tokenService;
         _logger = logger;
+        _demoUsersConfig = demoUsersConfig.Value;
     }
 
     /// <summary>
@@ -263,64 +268,39 @@ public class AuthController : ControllerBase
     /// </summary>
     private UserContext? AuthenticateUser(string username, string password)
     {
-        // Demo users for testing
-        // NEVER hardcode credentials in production!
-        var testUsers = new Dictionary<string, UserContext>(StringComparer.OrdinalIgnoreCase)
+        // Check if demo users are enabled
+        if (!_demoUsersConfig.Enabled || _demoUsersConfig.Users == null || _demoUsersConfig.Users.Count == 0)
         {
-            ["john.developer"] = new UserContext
-            {
-                UserId = "USR001",
-                Email = "john.developer@financialapp.local",
-                FullName = "John Developer",
-                Department = "Engineering",
-                Roles = new List<string> { "Developer", "TransactionAnalyst" },
-                Permissions = new List<string>
-                {
-                    "transactions.read",
-                    "transactions.refresh",
-                    "transactions.write",
-                    "reports.read"
-                }
-            },
-            ["jane.admin"] = new UserContext
-            {
-                UserId = "USR002",
-                Email = "jane.admin@financialapp.local",
-                FullName = "Jane Administrator",
-                Department = "IT Operations",
-                Roles = new List<string> { "Admin", "SuperUser" },
-                Permissions = new List<string>
-                {
-                    "transactions.*",
-                    "admin.*",
-                    "users.*",
-                    "system.*",
-                    "reports.*"
-                }
-            },
-            ["bob.analyst"] = new UserContext
-            {
-                UserId = "USR003",
-                Email = "bob.analyst@financialapp.local",
-                FullName = "Bob Financial Analyst",
-                Department = "Finance",
-                Roles = new List<string> { "Analyst", "Viewer" },
-                Permissions = new List<string>
-                {
-                    "transactions.read",
-                    "reports.read"
-                }
-            }
-        };
+            _logger.LogWarning("Demo users are not enabled or configured");
+            return null;
+        }
+
+        // Find the user in configuration
+        var demoUser = _demoUsersConfig.Users.FirstOrDefault(u =>
+            u.Username.Equals(username, StringComparison.OrdinalIgnoreCase));
+
+        if (demoUser == null)
+        {
+            return null;
+        }
 
         // Simple password check (DEMO ONLY - never use plaintext passwords!)
         // Production: Use bcrypt, argon2, PBKDF2, or integrate with identity provider
-        if (password == "Demo@2025" && testUsers.TryGetValue(username, out var user))
+        if (password != _demoUsersConfig.Password)
         {
-            return user;
+            return null;
         }
 
-        return null;
+        // Map demo user to UserContext
+        return new UserContext
+        {
+            UserId = demoUser.UserId,
+            Email = demoUser.Email,
+            FullName = demoUser.FullName,
+            Department = demoUser.Department,
+            Roles = demoUser.Roles,
+            Permissions = demoUser.Permissions
+        };
     }
 }
 

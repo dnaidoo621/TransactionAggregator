@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Domain.Enums;
 using TransactionAggregation.Domain.Interfaces;
+using TransactionAggregation.Infrastructure.Configuration;
 
 namespace TransactionAggregation.Infrastructure.DataSources;
 
@@ -14,12 +16,28 @@ public sealed class CoreBankingAdapter : IDataSourceAdapter
 {
     private readonly ILogger<CoreBankingAdapter> _logger;
     private readonly Random _random = new();
+    private readonly List<MerchantInfo> _merchants;
 
     public DataSource SourceType => DataSource.CoreBanking;
 
-    public CoreBankingAdapter(ILogger<CoreBankingAdapter> logger)
+    public CoreBankingAdapter(ILogger<CoreBankingAdapter> logger, IOptions<MerchantDataConfiguration> merchantConfig)
     {
         _logger = logger;
+        _merchants = merchantConfig.Value.CoreBankingMerchants ?? new List<MerchantInfo>();
+
+        if (_merchants.Count == 0)
+        {
+            _logger.LogWarning("No Core Banking merchants configured, using fallback defaults");
+            _merchants = GetDefaultMerchants();
+        }
+    }
+
+    private static List<MerchantInfo> GetDefaultMerchants()
+    {
+        return new List<MerchantInfo>
+        {
+            new() { Name = "Generic Retailer", MerchantCode = "5999", Description = "Generic Purchase" }
+        };
     }
 
     public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
@@ -71,25 +89,11 @@ public sealed class CoreBankingAdapter : IDataSourceAdapter
 
     private Transaction GenerateCoreTransaction(string customerId, DateTime transactionDate, int sequence)
     {
-        var merchants = new[]
-        {
-        ("Woolworths", "5411", "Woolworths Food - Payment"),
-        ("Pick n Pay", "5411", "Pick n Pay Stores - Purchase"),
-        ("Checkers", "5411", "Checkers Supermarket - Payment"),
-        ("Spar", "5411", "Spar Convenience - Purchase"),
-        ("Edgars", "5691", "Edgars Clothing - Purchase"),
-        ("Clicks", "5912", "Clicks Pharmacy - Payment"),
-        ("Dis-Chem", "5912", "Dis-Chem Pharmacy - Purchase"),
-        ("Capitec ATM", "5542", "Capitec ATM Withdrawal"),
-        ("Municipal Account", "4900", "City of Cape Town - Rates"),
-        ("Insurance", "6300", "Old Mutual Insurance - Premium")
-    };
+        var merchant = _merchants[_random.Next(_merchants.Count)];
 
-        var merchant = merchants[_random.Next(merchants.Length)];
 
-       
         var baseAmount = _random.Next(50, 2000);
-        var cents = (decimal)_random.NextDouble() * 0.99m;  
+        var cents = (decimal)_random.NextDouble() * 0.99m;
         var amount = baseAmount + cents;
 
         var transactionType = _random.Next(10) < 8 ? TransactionType.Debit : TransactionType.Credit;
@@ -100,13 +104,13 @@ public sealed class CoreBankingAdapter : IDataSourceAdapter
             amount: Math.Round(amount, 2),
             currency: "ZAR",
             transactionType: transactionType,
-            description: merchant.Item3,
+            description: merchant.Description,
             transactionDate: transactionDate,
             postingDate: transactionDate.AddHours(_random.Next(2, 24)),
             dataSource: DataSource.CoreBanking,
             category: TransactionCategory.Uncategorized,
-            merchantName: merchant.Item1,
-            merchantCode: merchant.Item2,
+            merchantName: merchant.Name,
+            merchantCode: merchant.MerchantCode,
             balanceAfter: null,
             referenceNumber: $"REF-CORE-{Guid.NewGuid():N}"[..20]
         );

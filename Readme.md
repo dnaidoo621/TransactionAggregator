@@ -68,6 +68,13 @@ Get the complete platform running instantly:
 - ✅ **Structured Logging** - Serilog with correlation tracking
 - ✅ **API Documentation** - OpenAPI/Swagger with complete endpoint documentation
 
+**Configuration & Deployment:**
+- ✅ **Environment-Based Config** - Separate settings for dev/staging/production
+- ✅ **Strongly-Typed Settings** - IOptions pattern with validation
+- ✅ **Flexible Demo Users** - Configurable test accounts (disabled in production)
+- ✅ **External Data Files** - Merchant data in separate JSON for easy maintenance
+- ✅ **Hot Reload** - Configuration changes without restart
+
 ### 🎯 **Technical Complexity Highlights**
 
 - **Multi-layered Security**: JWT with custom claims, CORS, rate limiting
@@ -500,20 +507,83 @@ The API includes comprehensive Swagger documentation available at:
 
 ### Authentication
 
-The API uses JWT (JSON Web Tokens) for authentication:
+The API uses JWT (JSON Web Tokens) for authentication with configurable demo user accounts:
+
+#### **Demo Credentials (Development Only)**
+
+Three test accounts are available in the development environment:
+
+| Username | Password | Role | Access Level |
+|----------|----------|------|--------------|
+| `john.developer` | `Demo@2025` | Developer | transactions.read, transactions.write, transactions.refresh, reports.read |
+| `jane.admin` | `Demo@2025` | Admin | Full system access (*.* permissions) |
+| `bob.analyst` | `Demo@2025` | Analyst | Read-only (transactions.read, reports.read) |
+
+**Security Note**: Demo users are automatically **disabled in production** environments via configuration.
+
+#### **Getting a Token**
 
 1. **Login** with test credentials:
+   ```bash
+   curl -X POST "http://localhost:5175/api/v1/auth/login" \
+     -H "Content-Type: application/json" \
+     -d '{"username":"john.developer","password":"Demo@2025"}'
+   ```
+
+   Response:
    ```json
    {
-     "username": "john.developer",
-     "password": "Demo@2025"
+     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+     "expiresAt": "2025-10-16T15:30:00Z",
+     "user": {
+       "userId": "USR001",
+       "email": "john.developer@financialapp.local",
+       "fullName": "John Developer",
+       "roles": ["Developer", "TransactionAnalyst"]
+     }
    }
    ```
 
 2. **Use the returned JWT** in the `Authorization` header:
+   ```bash
+   curl -H "Authorization: Bearer <your_jwt_token>" \
+     "http://localhost:5175/api/v1/transactions/CUST001"
    ```
-   Authorization: Bearer <your_jwt_token>
-   ```
+
+#### **Token Management**
+
+- **Expiration**: 15 minutes (configurable in `appsettings.json`)
+- **Refresh**: Use the `/api/v1/auth/validate` endpoint to check token status
+- **Claims**: User ID, email, roles, and granular permissions included
+
+#### **Customizing Demo Users**
+
+To add or modify demo users, edit `src/TransactionAggregation.API/appsettings.Development.json`:
+
+```json
+{
+  "DemoUsers": {
+    "Enabled": true,
+    "Password": "Demo@2025",
+    "Users": [
+      {
+        "Username": "new.user",
+        "UserId": "USR004",
+        "Email": "new.user@financialapp.local",
+        "FullName": "New User",
+        "Department": "Your Department",
+        "Roles": ["YourRole"],
+        "Permissions": ["permission.one", "permission.two"]
+      }
+    ]
+  }
+}
+```
+
+For production authentication, integrate with:
+- LDAP/Active Directory
+- OAuth 2.0 providers (Azure AD, Auth0, Okta)
+- Custom identity database with hashed passwords
 
 ---
 
@@ -526,7 +596,13 @@ src/
 ├── TransactionAggregation.API/          # Web API layer
 │   ├── Controllers/                     # API controllers
 │   ├── Middleware/                      # Custom middleware
-│   ├── Configuration/                   # App configuration
+│   ├── Configuration/                   # App configuration classes
+│   │   ├── JwtSettings.cs              # JWT configuration
+│   │   ├── DemoUsersConfiguration.cs   # Demo user settings
+│   │   └── PaginationConfiguration.cs  # Pagination defaults
+│   ├── appsettings.json                # Production configuration
+│   ├── appsettings.Development.json    # Development settings
+│   ├── merchantdata.json               # Merchant simulation data
 │   └── Program.cs                       # Application entry point
 ├── TransactionAggregation.Application/  # Application layer
 │   ├── Commands/                        # CQRS commands
@@ -540,13 +616,87 @@ src/
 │   ├── Interfaces/                      # Domain contracts
 │   └── Services/                        # Domain services
 ├── TransactionAggregation.Infrastructure/ # Infrastructure layer
+│   ├── Configuration/                   # Infrastructure config
+│   │   └── MerchantDataConfiguration.cs # Merchant data models
 │   ├── Persistence/                     # Database context
 │   ├── Repositories/                    # Data access
+│   ├── DataSources/                     # Data source adapters
 │   └── DependencyInjection/            # DI configuration
 └── TransactionAggregation.Tests/        # Test projects
     ├── Unit/                           # Unit tests
     └── Integration/                     # Integration tests
 ```
+
+### Configuration Management
+
+The application uses a modern, flexible configuration system:
+
+#### **Configuration Files**
+
+1. **`appsettings.json`** - Production configuration
+   - Connection strings
+   - JWT settings
+   - Rate limiting rules
+   - CORS policies
+   - Pagination defaults
+   - Logging configuration
+
+2. **`appsettings.Development.json`** - Development overrides
+   - Demo user accounts (enabled in dev only)
+   - Test credentials
+   - Enhanced logging levels
+
+3. **`merchantdata.json`** - Merchant simulation data (separate file)
+   - Core Banking merchants (10 entries)
+   - Mobile Banking merchants (8 entries)
+   - ATM Network merchants (5 entries)
+   - See `MERCHANTDATA.md` for details
+
+#### **Configuration Classes**
+
+All configuration is strongly-typed using the Options pattern:
+
+```csharp
+// JWT Configuration
+services.Configure<JwtSettings>(Configuration.GetSection("JwtSettings"));
+
+// Demo Users (Development only)
+services.Configure<DemoUsersConfiguration>(Configuration.GetSection("DemoUsers"));
+
+// Pagination Defaults
+services.Configure<PaginationConfiguration>(Configuration.GetSection("Pagination"));
+
+// Merchant Data (loaded from separate file)
+Configuration.AddJsonFile("merchantdata.json", optional: true, reloadOnChange: true);
+services.Configure<MerchantDataConfiguration>(Configuration.GetSection("MerchantData"));
+```
+
+#### **Environment-Specific Settings**
+
+- **Production**: Demo users disabled, minimal logging, secure defaults
+- **Development**: Demo users enabled, verbose logging, test data
+- **Docker**: Environment variables override appsettings
+
+#### **Demo User Accounts**
+
+Three test accounts are available in development:
+
+| Username | Password | Role | Permissions |
+|----------|----------|------|-------------|
+| `john.developer` | `Demo@2025` | Developer | Full transaction access |
+| `jane.admin` | `Demo@2025` | Admin | Full system access |
+| `bob.analyst` | `Demo@2025` | Analyst | Read-only access |
+
+**Note**: Demo users are automatically **disabled in production** (configured in `appsettings.json`).
+
+#### **Customizing Configuration**
+
+1. **Merchant Data**: Edit `merchantdata.json` to customize test merchants
+2. **Pagination**: Modify `Pagination` section in `appsettings.json`
+3. **Demo Users**: Add/remove users in `appsettings.Development.json`
+4. **JWT Settings**: Update expiration times, keys, etc. in `JwtSettings`
+
+All configuration uses the strongly-typed Options pattern with `IOptions<T>` dependency injection for type safety and validation.
 
 ### Code Quality
 

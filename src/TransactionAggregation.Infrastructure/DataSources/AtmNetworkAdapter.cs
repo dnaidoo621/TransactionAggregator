@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Domain.Enums;
 using TransactionAggregation.Domain.Interfaces;
+using TransactionAggregation.Infrastructure.Configuration;
 
 namespace TransactionAggregation.Infrastructure.DataSources;
 
@@ -14,12 +16,28 @@ public sealed class AtmNetworkAdapter : IDataSourceAdapter
 {
     private readonly ILogger<AtmNetworkAdapter> _logger;
     private readonly Random _random = new();
+    private readonly List<MerchantInfo> _merchants;
 
     public DataSource SourceType => DataSource.AtmNetwork;
 
-    public AtmNetworkAdapter(ILogger<AtmNetworkAdapter> logger)
+    public AtmNetworkAdapter(ILogger<AtmNetworkAdapter> logger, IOptions<MerchantDataConfiguration> merchantConfig)
     {
         _logger = logger;
+        _merchants = merchantConfig.Value.AtmNetworkMerchants ?? new List<MerchantInfo>();
+
+        if (_merchants.Count == 0)
+        {
+            _logger.LogWarning("No ATM Network merchants configured, using fallback defaults");
+            _merchants = GetDefaultMerchants();
+        }
+    }
+
+    private static List<MerchantInfo> GetDefaultMerchants()
+    {
+        return new List<MerchantInfo>
+        {
+            new() { Name = "Generic ATM", MerchantCode = "6011", Description = "ATM Cash Withdrawal" }
+        };
     }
 
     public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
@@ -71,21 +89,7 @@ public sealed class AtmNetworkAdapter : IDataSourceAdapter
 
     private Transaction GenerateAtmTransaction(string customerId, DateTime transactionDate, int sequence)
     {
-        var locations = new[]
-        {
-            ("Capitec ATM - Sandton City", "ATM-001-JHB"),
-            ("Capitec ATM - Canal Walk", "ATM-002-CPT"),
-            ("Capitec ATM - Gateway Mall", "ATM-003-DBN"),
-            ("Capitec ATM - Menlyn", "ATM-004-PTA"),
-            ("Capitec ATM - V&A Waterfront", "ATM-005-CPT"),
-            ("Capitec ATM - Rosebank", "ATM-006-JHB"),
-            ("Capitec ATM - Centurion Mall", "ATM-007-PTA"),
-            ("ABSA ATM - Interbank", "ATM-ABSAxxxx"),
-            ("FNB ATM - Interbank", "ATM-FNBxxxx"),
-            ("Standard Bank ATM - Interbank", "ATM-SBxxxx")
-        };
-
-        var location = locations[_random.Next(locations.Length)];
+        var merchant = _merchants[_random.Next(_merchants.Count)];
 
         // ATM transactions are typically withdrawals or deposits
         var isWithdrawal = _random.Next(10) < 9; // 90% withdrawals
@@ -96,8 +100,8 @@ public sealed class AtmNetworkAdapter : IDataSourceAdapter
         var amount = (decimal)baseAmount;
 
         var description = isWithdrawal
-            ? $"ATM Withdrawal - {location.Item1}"
-            : $"ATM Deposit - {location.Item1}";
+            ? $"ATM Withdrawal - {merchant.Name}"
+            : $"ATM Deposit - {merchant.Name}";
 
         return new Transaction(
             transactionId: $"ATM-{customerId}-{transactionDate:yyyyMMddHHmm}-{sequence:D3}",
@@ -110,10 +114,10 @@ public sealed class AtmNetworkAdapter : IDataSourceAdapter
             postingDate: transactionDate.AddMinutes(_random.Next(5, 30)),
             dataSource: DataSource.AtmNetwork,
             category: TransactionCategory.Uncategorized,
-            merchantName: location.Item1,
-            merchantCode: "6011", // MCC for ATMs
+            merchantName: merchant.Name,
+            merchantCode: merchant.MerchantCode,
             balanceAfter: null,
-            referenceNumber: location.Item2
+            referenceNumber: $"REF-ATM-{Guid.NewGuid():N}"[..20]
         );
     }
 

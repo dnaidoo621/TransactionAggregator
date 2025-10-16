@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TransactionAggregation.Domain.Entities;
 using TransactionAggregation.Domain.Enums;
 using TransactionAggregation.Domain.Interfaces;
+using TransactionAggregation.Infrastructure.Configuration;
 
 namespace TransactionAggregation.Infrastructure.DataSources;
 
@@ -14,12 +16,28 @@ public sealed class MobileBankingAdapter : IDataSourceAdapter
 {
     private readonly ILogger<MobileBankingAdapter> _logger;
     private readonly Random _random = new();
+    private readonly List<MerchantInfo> _merchants;
 
     public DataSource SourceType => DataSource.MobileBanking;
 
-    public MobileBankingAdapter(ILogger<MobileBankingAdapter> logger)
+    public MobileBankingAdapter(ILogger<MobileBankingAdapter> logger, IOptions<MerchantDataConfiguration> merchantConfig)
     {
         _logger = logger;
+        _merchants = merchantConfig.Value.MobileBankingMerchants ?? new List<MerchantInfo>();
+
+        if (_merchants.Count == 0)
+        {
+            _logger.LogWarning("No Mobile Banking merchants configured, using fallback defaults");
+            _merchants = GetDefaultMerchants();
+        }
+    }
+
+    private static List<MerchantInfo> GetDefaultMerchants()
+    {
+        return new List<MerchantInfo>
+        {
+            new() { Name = "Generic Mobile Merchant", MerchantCode = "5999", Description = "Generic Mobile Purchase" }
+        };
     }
 
     public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
@@ -71,24 +89,7 @@ public sealed class MobileBankingAdapter : IDataSourceAdapter
 
     private Transaction GenerateMobileTransaction(string customerId, DateTime transactionDate, int sequence)
     {
-        var merchants = new[]
-        {
-        ("Uber", "4121", "Uber Trip - Johannesburg"),
-        ("Bolt", "4121", "Bolt Ride - Cape Town"),
-        ("Takealot", "5999", "Takealot Online - Purchase"),
-        ("Netflix", "7841", "Netflix Subscription"),
-        ("Spotify", "5815", "Spotify Premium Subscription"),
-        ("Nando's", "5814", "Nando's - Table 12"),
-        ("McDonald's", "5814", "McDonald's Drive-Thru"),
-        ("KFC", "5814", "KFC Streetwise"),
-        ("Vodacom", "4814", "Vodacom Airtime Top-up"),
-        ("Steam", "5816", "Steam Gaming Purchase"),
-        ("Zapper Payment", "6012", "Zapper - Merchant Payment"),
-        ("SnapScan", "6012", "SnapScan QR Payment"),
-        ("Send iMali Transfer", "6538", "Send iMali to +27XXXXXXXXX")
-    };
-
-        var merchant = merchants[_random.Next(merchants.Length)];
+        var merchant = _merchants[_random.Next(_merchants.Count)];
 
 
         var baseAmount = _random.Next(25, 800);
@@ -103,13 +104,13 @@ public sealed class MobileBankingAdapter : IDataSourceAdapter
             amount: Math.Round(amount, 2),
             currency: "ZAR",
             transactionType: transactionType,
-            description: merchant.Item3,
+            description: merchant.Description,
             transactionDate: transactionDate,
             postingDate: transactionDate.AddMinutes(_random.Next(1, 5)), // Near real-time
             dataSource: DataSource.MobileBanking,
             category: TransactionCategory.Uncategorized,
-            merchantName: merchant.Item1,
-            merchantCode: merchant.Item2,
+            merchantName: merchant.Name,
+            merchantCode: merchant.MerchantCode,
             balanceAfter: null,
             referenceNumber: $"REF-MOB-{Guid.NewGuid():N}"[..20]
         );

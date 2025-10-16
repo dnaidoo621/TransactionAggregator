@@ -1,0 +1,123 @@
+{
+  "CoreBankingMerchants": [
+    {
+      "Name": "Woolworths",
+      "MerchantCode": "5411",
+      "Description": "Woolworths Food - Payment"
+    },
+    {
+      "Name": "Pick n Pay",
+      "MerchantCode": "5411",
+      "Description": "Pick n Pay Stores - Purchase"
+    },
+    {
+      "Name": "Checkers",
+      "MerchantCode": "5411",
+      "Description": "Checkers Supermarket - Payment"
+    },
+    {
+      "Name": "Spar",
+      "MerchantCode": "5411",
+      "Description": "Spar Convenience - Purchase"
+    },
+    {
+      "Name": "Edgars",
+      "MerchantCode": "5691",
+      "Description": "Edgars Clothing - Purchase"
+    },
+    {
+      "Name": "Clicks",
+      "MerchantCode": "5912",
+      "Description": "Clicks Pharmacy - Payment"
+    },
+    {
+      "Name": "Dis-Chem",
+      "MerchantCode": "5912",
+      "Description": "Dis-Chem Pharmacy - Purchase"
+    },
+    {
+      "Name": "Capitec ATM",
+      "MerchantCode": "5542",
+      "Description": "Capitec ATM Withdrawal"
+    },
+    {
+      "Name": "Municipal Account",
+      "MerchantCode": "4900",
+      "Description": "City of Cape Town - Rates"
+    },
+    {
+      "Name": "Insurance",
+      "MerchantCode": "6300",
+      "Description": "Old Mutual Insurance - Premium"
+    }
+  ],
+  "MobileBankingMerchants": [
+    {
+      "Name": "Uber",
+      "MerchantCode": "4121",
+      "Description": "Uber Trip - Johannesburg"
+    },
+    {
+      "Name": "Bolt",
+      "MerchantCode": "4121",
+      "Description": "Bolt Ride - Cape Town"
+    },
+    {
+      "Name": "Takealot",
+      "MerchantCode": "5999",
+      "Description": "Takealot Online - Purchase"
+    },
+    {
+      "Name": "Netflix",
+      "MerchantCode": "7841",
+      "Description": "Netflix Subscription"
+    },
+    {
+      "Name": "Spotify",
+      "MerchantCode": "5815",
+      "Description": "Spotify Premium Subscription"
+    },
+    {
+      "Name": "McDonald's",
+      "MerchantCode": "5814",
+      "Description": "McDonald's - Meal Purchase"
+    },
+    {
+      "Name": "KFC",
+      "MerchantCode": "5814",
+      "Description": "KFC - Meal Purchase"
+    },
+    {
+      "Name": "Mr Price",
+      "MerchantCode": "5651",
+      "Description": "Mr Price Clothing - Purchase"
+    }
+  ],
+  "AtmNetworkMerchants": [
+    {
+      "Name": "FNB ATM",
+      "MerchantCode": "6011",
+      "Description": "FNB ATM Cash Withdrawal"
+    },
+    {
+      "Name": "ABSA ATM",
+      "MerchantCode": "6011",
+      "Description": "ABSA ATM Cash Withdrawal"
+    },
+    {
+      "Name": "Standard Bank ATM",
+      "MerchantCode": "6011",
+      "Description": "Standard Bank ATM Cash Withdrawal"
+    },
+    {
+      "Name": "Nedbank ATM",
+      "MerchantCode": "6011",
+      "Description": "Nedbank ATM Cash Withdrawal"
+    },
+    {
+      "Name": "Capitec Bank ATM",
+      "MerchantCode": "6011",
+      "Description": "Capitec Bank ATM Cash Withdrawal"
+    }
+  ]
+}
