@@ -1,0 +1,330 @@
+type: collection.insomnia.rest/5.0
+name: Transaction Aggregator API
+meta:
+  id: wrk_ac0e2c3c355b4622a3ae38768d49798a
+  created: 1760683912856
+  modified: 1760683912856
+  description: ""
+collection:
+  - name: Authentication
+    meta:
+      id: fld_b532ed5750bc4a3ea7b0fa3aa470884a
+      created: 1760683912858
+      modified: 1760683912858
+      sortKey: -1760683912858
+      description: ""
+    children:
+      - url: "{{ base_url }}/api/v1/auth/login"
+        name: Login (Get JWT Token)
+        meta:
+          id: req_efacf09e24214ebc9a340b21fce305b5
+          created: 1760683912859
+          modified: 1760683912859
+          isPrivate: false
+          description: Obtain JWT access token for further requests.
+          sortKey: -1760683912859
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "username": "{{ username }}",
+              "password": "{{ password }}"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/api/v1/auth/me"
+        name: Get Current User (me)
+        meta:
+          id: req_4cfd141114ae4fa9b55d0e02d0035d9b
+          created: 1760683912860
+          modified: 1760684118710
+          isPrivate: false
+          description: Get current authenticated user info. Set access_token variable from
+            login response.
+          sortKey: -1760683912860
+        method: GET
+        headers:
+          - id: pair_32a6ad7d25444c658b60ecc0b10bc677
+            name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            description: ""
+            disabled: false
+        authentication:
+          type: none
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Health Checks
+    meta:
+      id: fld_ce952e28dca5439bbe2902e9807b0467
+      created: 1760683912860
+      modified: 1760683912860
+      sortKey: -1760683912860
+      description: ""
+    children:
+      - url: "{{ base_url }}/health/database"
+        name: Database Health
+        meta:
+          id: req_14772240213f450ebc4973f83ae23027
+          created: 1760683912861
+          modified: 1760683912861
+          isPrivate: false
+          description: Database health check endpoint.
+          sortKey: -1760683912861
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/health"
+        name: API Health
+        meta:
+          id: req_c29ec284f78f476ca27039d00a43fab7
+          created: 1760683912861
+          modified: 1760683912861
+          isPrivate: false
+          description: API health check endpoint.
+          sortKey: -1760683912861
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Transactions
+    meta:
+      id: fld_cb353d4fbb904a2c9bde9ef65856ec7a
+      created: 1760683912861
+      modified: 1760683912861
+      sortKey: -1760683912861
+      description: ""
+    children:
+      - url: "{{ base_url }}/api/v1/transactions/{{ customer_id }}/refresh"
+        name: Refresh Transactions (CUST001)
+        meta:
+          id: req_222da8df2fe94cf8ac9ffc7c4981f09a
+          created: 1760683912862
+          modified: 1760684143101
+          isPrivate: false
+          description: Refresh transactions for CUST001 (multi-source aggregation).
+          sortKey: -1760683912862
+        method: POST
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            id: pair_25ce4f90414a4be981aedcd9d2392b20
+          - name: Content-Type
+            value: application/json
+            id: pair_b0737d60c9554b34be9d3b4734424db2
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/api/v1/transactions/{{ customer_id }}?page=1&pageSize=5"
+        name: Query Transactions (Paginated)
+        meta:
+          id: req_3ba5f4db7e764943b465a700b726fddb
+          created: 1760683912862
+          modified: 1760684158688
+          isPrivate: false
+          description: Get paginated transactions for CUST001.
+          sortKey: -1760683912862
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            id: pair_80c6871083c740f18d4199632466ccfa
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/api/v1/transactions/{{ customer_id
+          }}/refresh?forceRefresh=true"
+        name: Refresh Transactions (Force)
+        meta:
+          id: req_e3cce819b51c49ad83b001494e3e9be1
+          created: 1760683912862
+          modified: 1760684163229
+          isPrivate: false
+          description: Force refresh transactions for CUST001.
+          sortKey: -1760683912862
+        method: POST
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            id: pair_cdb9ecb89ff24aa9bd95eb989fff9832
+          - name: Content-Type
+            value: application/json
+            id: pair_93e7fc918c434b01b09058352af77fe0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/api/v1/transactions/{{ customer_id }}/summary"
+        name: Spending Summary
+        meta:
+          id: req_51e72e023e0e44c39c2098661d5e9ceb
+          created: 1760683912863
+          modified: 1760684167478
+          isPrivate: false
+          description: Get spending summary for CUST001.
+          sortKey: -1760683912863
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            id: pair_613df188f69c4849bb83f21d5271e95a
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Demo Data Customers
+    meta:
+      id: fld_e331343585844efea229bc975b376047
+      created: 1760683912863
+      modified: 1760683912863
+      sortKey: -1760683912863
+      description: ""
+    children:
+      - url: "{{ base_url }}/api/v1/transactions/{{ demo_customer_id
+          }}?page=1&pageSize=5"
+        name: Query All Demo Customers
+        meta:
+          id: req_2e7d433f7d604377b8eb383a21782194
+          created: 1760683912863
+          modified: 1760684172165
+          isPrivate: false
+          description: Query transactions for all demo customers. Set demo_customer_id
+            variable.
+          sortKey: -1760683912863
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            id: pair_591b8d2a50824e19bf0ad61ed81516d0
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/api/v1/transactions/{{ demo_customer_id }}/refresh"
+        name: Refresh All Demo Customers
+        meta:
+          id: req_f4c6ab0847f84767b103b8a52c7afe4e
+          created: 1760683912863
+          modified: 1760683912863
+          isPrivate: false
+          description: Refresh transactions for all demo customers (CUST001, CUST002,
+            etc.). Set demo_customer_id variable.
+          sortKey: -1760683912863
+        method: POST
+        body:
+          mimeType: application/json
+          text: ""
+        headers:
+          - name: Authorization
+            value: Bearer {{ access_token }}
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ base_url }}/api/v1/transactions/{{ demo_customer_id }}/summary"
+        name: Summary All Demo Customers
+        meta:
+          id: req_747ab806cc534302aa4881c1184854e1
+          created: 1760683912864
+          modified: 1760684187928
+          isPrivate: false
+          description: Get summary for all demo customers. Set demo_customer_id variable.
+          sortKey: -1760683912864
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {% response 'body', 'req_efacf09e24214ebc9a340b21fce305b5',
+              'b64::JC5hY2Nlc3NUb2tlbg==::46b', 'never', 60 %}
+            id: pair_714de687f0ad4450b49f831c3e41ac74
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_e76e4d55cb87d73e1b6600aaf6cb6c51937ca481
+    created: 1760683913950
+    modified: 1760683913950
+environments:
+  name: Base Environment
+  meta:
+    id: env_f44db483a1054704ad6e1e0873564e5c
+    created: 1760683912857
+    modified: 1760683912857
+    isPrivate: false
+  data:
+    base_url: http://localhost:5175
+    username: john.developer
+    password: Demo@2025
+    customer_id: CUST001

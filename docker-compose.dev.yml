@@ -1,0 +1,62 @@
+# ============================================================================
+# Transaction Aggregation Platform - Development Docker Compose
+# Author: DarrenNaidoo_capitec
+# Date: 2025-10-17
+# Purpose: PostgreSQL only for local API development
+# ============================================================================
+
+services:
+  # ==========================================================================
+  # PostgreSQL 16 - Development Database
+  # ==========================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: transaction-postgres-dev
+    restart: unless-stopped
+    
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: transaction_aggregation_db
+      PGDATA: /var/lib/postgresql/data/pgdata
+    
+    ports:
+      - "5432:5432"
+    
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    
+    networks:
+      - app-network
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d transaction_aggregation_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+# ==========================================================================
+# Networks
+# ==========================================================================
+networks:
+  app-network:
+    driver: bridge
+    name: transaction-network-dev
+
+# ==========================================================================
+# Volumes
+# ==========================================================================
+volumes:
+  postgres_dev_data:
+    driver: local
+    name: transaction-postgres-dev-data

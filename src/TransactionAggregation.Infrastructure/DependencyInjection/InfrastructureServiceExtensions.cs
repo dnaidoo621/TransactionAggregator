@@ -36,10 +36,10 @@ public static class InfrastructureServiceExtensions
         // Application Services
         services.AddScoped<ICategorizationService, CategorizationService>();
 
-        // Data Source Adapters
-        services.AddScoped<CoreBankingAdapter>();
-        services.AddScoped<MobileBankingAdapter>();
-        services.AddScoped<AtmNetworkAdapter>();
+        // Data Source Adapters (registered as IDataSourceAdapter for collection injection)
+        services.AddScoped<IDataSourceAdapter, CoreBankingAdapter>();
+        services.AddScoped<IDataSourceAdapter, MobileBankingAdapter>();
+        services.AddScoped<IDataSourceAdapter, AtmNetworkAdapter>();
 
         return services;
     }

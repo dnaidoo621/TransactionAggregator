@@ -137,9 +137,11 @@ public sealed class RefreshTransactionsCommandHandler
             newTransactionCount);
 
         // Save to repository
+
         if (categorizedList.Any())
         {
             await _repository.AddRangeAsync(categorizedList, cancellationToken);
+            await _repository.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation(
                 "Saved {Count} new transactions for customer {CustomerId}",

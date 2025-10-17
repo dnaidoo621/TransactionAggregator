@@ -217,17 +217,20 @@ This API uses **JWT Bearer Token** authentication.
 
 ### How to Authenticate:
 
-1. **Get Test Users**: `GET /api/v1/auth/test-users`
+1. **Get Test Users**: `GET /api/v1/auth/test-users` (optional)
 2. **Login**: `POST /api/v1/auth/login` with credentials
-3. **Copy Access Token** from response
-4. **Click ""Authorize"" button** below (green lock icon)
-5. **Enter**: `Bearer {your_access_token}`
-6. **Try endpoints** - you're now authenticated!
+3. **Copy the Access Token** from the response (just the token value)
+4. **Click the ""Authorize"" button** below (🔓 green lock icon at the top right)
+5. **Paste the token** directly into the value field (do NOT type 'Bearer')
+6. **Click ""Authorize""** then **""Close""**
+7. **Try protected endpoints** - you're now authenticated! 🎉
 
-### Demo Credentials:
+### Demo Credentials (Development Only):
 - Username: `john.developer` | Password: `Demo@2025` | Role: Developer
 - Username: `jane.admin` | Password: `Demo@2025` | Role: Admin  
 - Username: `bob.analyst` | Password: `Demo@2025` | Role: Analyst
+
+**Important:** When you click Authorize, just paste the token - Swagger automatically adds 'Bearer ' prefix!
 
 ",
             Contact = new Microsoft.OpenApi.Models.OpenApiContact
@@ -250,10 +253,12 @@ JWT Authorization header using the Bearer scheme.
 
 **Instructions:**
 1. Login via POST `/api/v1/auth/login`
-2. Copy the `accessToken` from the response
-3. Click 'Authorize' button below
-4. Enter: `Bearer {your_token}` 
-5. Click 'Authorize' and 'Close'
+2. Copy the `accessToken` from the response (just the token, not the word 'Bearer')
+3. Click 'Authorize' button below (🔓 icon)
+4. Paste the token directly into the 'Value' field
+5. Click 'Authorize' then 'Close'
+
+**Note:** Do NOT include the word 'Bearer' - Swagger adds it automatically!
 "
         });
 
